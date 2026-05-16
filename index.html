@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>野球部 Instagram投稿文ジェネレーター</title>
+    <style>
+        :root {
+            --navy: #0f2a4a;
+            --blue: #1e4d8c;
+            --light-blue: #3b82f6;
+            --bg: #f0f4f8;
+            --card: #fff;
+            --text: #1a202c;
+            --muted: #64748b;
+            --border: #dde3ed;
+            --green: #16a34a;
+            --red: #dc2626;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+            color: #fff;
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+        }
+        header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.05em; }
+        header p  { margin-top: 6px; font-size: 0.85rem; opacity: 0.8; }
+
+        .wrap { max-width: 820px; margin: 0 auto; padding: 28px 16px 60px; }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            border: 1px solid var(--border);
+        }
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2.5px solid var(--light-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 5px;
+            letter-spacing: 0.03em;
+        }
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--light-blue);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+        }
+        textarea { resize: vertical; min-height: 72px; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+        .fg { margin-bottom: 0; }
+
+        /* Upload */
+        .upload-area {
+            border: 2.5px dashed var(--border);
+            border-radius: 12px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            position: relative;
+        }
+        .upload-area:hover, .upload-area.drag-over {
+            border-color: var(--light-blue);
+            background: #eff6ff;
+        }
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            border: none;
+            padding: 0;
+        }
+        .upload-icon  { font-size: 2.5rem; margin-bottom: 8px; }
+        .upload-label { font-size: 0.95rem; font-weight: 700; color: var(--blue); }
+        .upload-sub   { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+        /* Preview grid */
+        .preview-wrap { display: none; margin-top: 14px; }
+        .preview-wrap.on { display: block; }
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+        }
+        .preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1.5px solid var(--border);
+            background: #f1f5f9;
+        }
+        .preview-item img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+        }
+        .preview-label {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--muted);
+            padding: 4px 0;
+            background: #f8fafc;
+        }
+        .btn-clear-img {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.55);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-clear-img:hover { background: rgba(0,0,0,0.8); }
+
+        /* Collapsible */
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: var(--blue);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .toggle-btn:hover { opacity: 0.75; }
+        .toggle-content { display: none; }
+        .toggle-content.on { display: block; }
+
+        /* Generate button */
+        .btn-gen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 0.04em;
+            box-shadow: 0 4px 14px rgba(30,77,140,0.4);
+            transition: opacity 0.18s, transform 0.1s;
+        }
+        .btn-gen:hover:not(:disabled) { opacity: 0.92; }
+        .btn-gen:active:not(:disabled) { transform: scale(0.99); }
+        .btn-gen:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+        /* Loading */
+        .loading { display: none; text-align: center; padding: 30px; color: var(--muted); margin-top: 18px; }
+        .loading.on { display: block; }
+        .spinner {
+            width: 42px; height: 42px;
+            border: 3.5px solid var(--border);
+            border-top-color: var(--light-blue);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            margin: 0 auto 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Error */
+        .err-box {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: var(--red);
+            font-size: 0.87rem;
+            margin-top: 14px;
+            line-height: 1.55;
+        }
+        .err-box.on { display: block; }
+
+        /* Output */
+        .out-card { display: none; margin-top: 18px; }
+        .out-card.on { display: block; }
+        .out-text {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            font-size: 0.9rem;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 560px;
+            overflow-y: auto;
+        }
+        .char-badge { font-size: 0.78rem; color: var(--muted); text-align: right; margin-top: 6px; }
+        .out-actions { display: flex; gap: 12px; margin-top: 14px; }
+        .btn-copy {
+            flex: 1;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            padding: 13px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: opacity 0.18s;
+        }
+        .btn-copy:hover { opacity: 0.87; }
+        .btn-regen {
+            flex: 1;
+            background: #fff;
+            color: var(--navy);
+            border: 2px solid var(--navy);
+            border-radius: 9px;
+            padding: 13px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s;
+        }
+        .btn-regen:hover { background: #eff6ff; }
+
+        @media (max-width: 560px) {
+            header h1 { font-size: 1.15rem; }
+            .card { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚾ 野球部 Instagram投稿文ジェネレーター</h1>
+    <p>スコア画像をアップロードするだけで投稿文を自動生成します</p>
+</header>
+
+<div class="wrap">
+
+    <!-- Step 1: Image Upload -->
+    <div class="card">
+        <div class="card-title">📸 Step 1 ─ スコア画像をアップロード</div>
+        <div class="upload-area" id="dropZone">
+            <input type="file" id="imgInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple />
+            <div class="upload-icon">🗂️</div>
+            <div class="upload-label">ここをクリック、または画像をドラッグ＆ドロップ</div>
+            <div class="upload-sub">スコアボード・スコアブック・成績表など ／ 最大5枚 ／ JPEG・PNG・WEBP対応</div>
+        </div>
+        <div class="preview-wrap" id="previewWrap">
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+    </div>
+
+    <!-- Step 2: Optional Info -->
+    <div class="card">
+        <div class="card-title">✏️ Step 2 ─ 補足情報（任意）</div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
+            画像に写っていない情報を追加できます。空欄のままでも生成できます。
+        </p>
+        <div class="form-row" style="margin-bottom:14px;">
+            <div class="fg">
+                <label>自チーム名</label>
+                <input type="text" id="myTeam" placeholder="例：○○大学" />
+            </div>
+            <div class="fg">
+                <label>対戦相手名</label>
+                <input type="text" id="opponent" placeholder="例：△△大学" />
+            </div>
+            <div class="fg">
+                <label>大会・リーグ名</label>
+                <input type="text" id="league" placeholder="例：春季リーグ戦" />
+            </div>
+            <div class="fg">
+                <label>現在の戦績</label>
+                <input type="text" id="record" placeholder="例：5勝2敗" />
+            </div>
+        </div>
+
+        <button class="toggle-btn" onclick="toggleOpts(this)">
+            <span id="toggleArrow">▶</span> 詳細オプション（選手情報・応援メッセージなど）
+        </button>
+        <div class="toggle-content" id="optContent">
+            <div style="margin-bottom:14px;">
+                <label>MVP・活躍した選手（背番号と名前、活躍内容）</label>
+                <textarea id="players" placeholder="例：&#10;#4 田中（3回 2点タイムリー2塁打）&#10;#7 山田（8回 ソロ本塁打）&#10;#18 鈴木（先発・7回1失点　勝利投手）"></textarea>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label>試合のポイント・特記事項</label>
+                <textarea id="notes" placeholder="例：3回に逆転後、8回の本塁打でダメ押し。守備でもセンターの好捕があった。"></textarea>
+            </div>
+            <div>
+                <label>チームの定型応援メッセージ・ハッシュタグ（空欄でAIが生成）</label>
+                <textarea id="cheer" placeholder="例：いつも熱い応援ありがとうございます！&#10;#○○大学野球部 #春季リーグ" style="min-height:60px;"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate -->
+    <button class="btn-gen" id="genBtn" onclick="generate()">
+        ✨ Instagram投稿文を生成する
+    </button>
+
+    <div class="err-box" id="errBox"></div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>AIがスコアを読み取り、投稿文を生成しています…</p>
+    </div>
+
+    <!-- Output -->
+    <div class="card out-card" id="outCard">
+        <div class="card-title">📱 生成された投稿文</div>
+        <div class="out-text" id="outText"></div>
+        <div class="char-badge" id="charBadge"></div>
+        <div class="out-actions">
+            <button class="btn-copy" id="copyBtn" onclick="copyText()">📋 コピーする</button>
+            <button class="btn-regen" onclick="generate()">🔄 再生成</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────
+let images = [];
+
+// ─── Init ─────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('imgInput').addEventListener('change', e => {
+        [...e.target.files].forEach(loadFile);
+        e.target.value = '';
+    });
+
+    const zone = document.getElementById('dropZone');
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        [...e.dataTransfer.files].forEach(loadFile);
+    });
+});
+
+// ─── Image handling ───────────────────────────────────────────────────────
+function loadFile(file) {
+    if (!file.type.startsWith('image/')) { showErr('画像ファイルを選択してください。'); return; }
+    if (images.length >= 5) { showErr('画像は最大5枚までアップロードできます。'); return; }
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        images.push({ base64: dataUrl.split(',')[1], type: file.type, dataUrl });
+        renderPreviews();
+        document.getElementById('errBox').classList.remove('on');
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeImage(idx) {
+    images.splice(idx, 1);
+    renderPreviews();
+}
+
+function renderPreviews() {
+    const wrap = document.getElementById('previewWrap');
+    const grid = document.getElementById('previewGrid');
+    if (images.length === 0) { wrap.classList.remove('on'); grid.innerHTML = ''; return; }
+    wrap.classList.add('on');
+    grid.innerHTML = images.map((img, i) => `
+        <div class="preview-item">
+            <img src="${img.dataUrl}" alt="${i + 1}枚目" />
+            <div class="preview-label">${i + 1}枚目</div>
+            <button class="btn-clear-img" onclick="removeImage(${i})">✕</button>
+        </div>
+    `).join('');
+}
+
+// ─── Collapsible ──────────────────────────────────────────────────────────
+function toggleOpts(btn) {
+    const open = document.getElementById('optContent').classList.toggle('on');
+    document.getElementById('toggleArrow').textContent = open ? '▼' : '▶';
+}
+
+// ─── Prompt ───────────────────────────────────────────────────────────────
+function buildPrompt() {
+    const myTeam   = document.getElementById('myTeam').value.trim();
+    const opponent = document.getElementById('opponent').value.trim();
+    const league   = document.getElementById('league').value.trim();
+    const record   = document.getElementById('record').value.trim();
+    const players  = document.getElementById('players').value.trim();
+    const notes    = document.getElementById('notes').value.trim();
+    const cheer    = document.getElementById('cheer').value.trim();
+
+    const extras = [
+        myTeam   && `自チーム名：${myTeam}`,
+        opponent && `対戦相手：${opponent}`,
+        league   && `大会・リーグ名：${league}`,
+        record   && `現在の戦績：${record}`,
+        players  && `活躍した選手：\n${players}`,
+        notes    && `試合のポイント・特記事項：${notes}`,
+        cheer    && `定型応援メッセージ・ハッシュタグ：${cheer}`,
+    ].filter(Boolean).join('\n');
+
+    return `あなたは大学野球部のInstagram担当者です。
+添付されたスコア画像を詳しく読み取り、公式Instagram向けの投稿文を日本語で作成してください。
+
+【画像から読み取ってください】
+- 試合日・大会名・球場
+- 対戦チーム名
+- イニング別得点（全イニング）
+- 最終スコアと勝敗
+- 長打・打点・出塁選手（記載があれば）
+- 投手情報（先発・救援・勝敗・セーブなど）
+
+${extras ? '【ユーザーからの補足情報】\n' + extras + '\n' : ''}
+【投稿文の作成要件】
+1. 冒頭に試合結果（勝利 / 敗戦 / 引き分け）を絵文字とともに印象的に表現する
+2. イニングごとの得点経過を整理して記載する
+3. 試合の流れが変わった場面・ポイントをピックアップする
+4. 長打・打点・得点に絡んだ選手を背番号と名前で記載する（例：#7 田中）
+5. 投手リレーをまとめる（勝利投手・セーブ・敗戦投手も明記）
+6. 試合全体の簡潔な要約を1文入れる
+7. 試合情報（日時・対戦相手・球場・戦績）をまとめる
+8. 最後に応援メッセージを入れる
+9. 絵文字を適切に散りばめてInstagramらしい読みやすい文体にする
+10. ハッシュタグを6〜10個（最後にまとめて記載）
+11. 全体のトーンは明るく前向きに（敗戦の場合も選手を称え次戦への意欲を表現）
+
+※画像から読み取れない項目は無理に記載せず省略してください。
+※投稿文のみを出力してください（前置きや説明は不要です）。`;
+}
+
+// ─── Generate ─────────────────────────────────────────────────────────────
+async function generate() {
+    if (images.length === 0) { showErr('スコア画像をアップロードしてください（Step 1）。'); return; }
+
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('loading').classList.add('on');
+    document.getElementById('outCard').classList.remove('on');
+    document.getElementById('errBox').classList.remove('on');
+
+    try {
+        const res = await fetch('/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                images: images.map(({ base64, type }) => ({ base64, type })),
+                prompt: buildPrompt(),
+            }),
+        });
+
+        const json = await res.json();
+
+        if (!res.ok) {
+            throw new Error(json.error?.message || `エラー (HTTP ${res.status})`);
+        }
+
+        const text = (json.content?.[0]?.text ?? '').trim();
+        document.getElementById('outText').textContent = text;
+        document.getElementById('charBadge').textContent = `文字数：${text.length} 文字`;
+        document.getElementById('outCard').classList.add('on');
+        document.getElementById('outCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    } catch (e) {
+        showErr('エラーが発生しました：' + e.message);
+    } finally {
+        document.getElementById('genBtn').disabled = false;
+        document.getElementById('loading').classList.remove('on');
+    }
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────
+function showErr(msg) {
+    const el = document.getElementById('errBox');
+    el.textContent = msg;
+    el.classList.add('on');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function copyText() {
+    const text = document.getElementById('outText').textContent;
+    try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('copyBtn').textContent = '✅ コピーしました！';
+        setTimeout(() => { document.getElementById('copyBtn').textContent = '📋 コピーする'; }, 2400);
+    } catch {
+        showErr('コピーに失敗しました。テキストを手動で選択してコピーしてください。');
+    }
+}
+</script>
+</body>
+</html>
